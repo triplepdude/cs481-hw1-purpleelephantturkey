@@ -15,7 +15,7 @@ WEST POINT, NEW YORK
 
 __LS_ I certify that I did not use any sources or receive any assistance requiring documentation or acknowledgement, to include the use of generative AI, in the completion of this assignment
 
-
+ 
 SIGNATURE:____LEONARDO SABETTA___ DATE: ___01SEP2026_____
 
 

@@ -60,21 +60,26 @@ int main (int argc, char *argv[]) {
         fprintf(stderr, "$ ");
 
         /* You need to read each command line from stdin. */
-        fgets(command_line,CMD_MAX,stdin);
         /*
-         * This is how you parse the command line into an
-         * array of string pointers.
-         */
-        count = parse(_argv, command_line);
-        /*
-        * You need to properly exec the command line; here we
-        * merely print as an example.
+        * This is how you parse the command line into an
+        * array of string pointers.
         */
-       int background = 0;
-       if (0 == strncmp(_argv[count-1],"&",CHAR_SIZE)) {
-           background = 1;
-           _argv[count-1] = NULL;
-           count --;
+       if (NULL == fgets(command_line,CMD_MAX,stdin)) {
+           break;
+       }
+       count = parse(_argv, command_line);
+        if (0 == count) {
+            continue;
+        }
+       /*
+       * You need to properly exec the command line; here we
+       * merely print as an example.
+       */
+      int background = 0;
+      if (0 == strncmp(_argv[count-1],"&",CHAR_SIZE)) {
+          background = 1;
+          _argv[count-1] = NULL;
+          count --;
         }
         if (0 == count) {
             continue;

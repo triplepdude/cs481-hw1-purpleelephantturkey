@@ -1,9 +1,9 @@
 /*****************************************************************************
 * CS481 - Operating Systems
-* Name:
-* Section:
+* Name: Leonardo Sabetta
+* Section: H1
 * Description: graysh.c - An implementation of a basic shell tool.
-* e-Ack:
+* e-Ack: Yes
 ******************************************************************************/
 
 #define _POSIX_C_SOURCE 1
@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
+#define CHAR_SIZE 1
 #define CMD_MAX 1024
 
 /*
@@ -56,35 +56,45 @@ int main (int argc, char *argv[]) {
     char *_argv[ARG_MAX];
     while (true) {
         int count;
-
         /* Notice that the prompt is output into standard error! */
         fprintf(stderr, "$ ");
 
         /* You need to read each command line from stdin. */
-        strncpy(command_line, "this is a simulated command line\n", CMD_MAX);
-
+        fgets(command_line,CMD_MAX,stdin);
         /*
          * This is how you parse the command line into an
          * array of string pointers.
          */
         count = parse(_argv, command_line);
-
-        /* Do not open multi-line comments like this or Linus Torvalds
-         * will get mad!
-         */
         /*
-         * You need to properly exec the command line; here we
-         * merely print as an example.
-         */
-        for (int i = 0; i < count; i++) {
-            printf("%s\n", _argv[i]);
+        * You need to properly exec the command line; here we
+        * merely print as an example.
+        */
+       int background = 0;
+       if (0 == strncmp(_argv[count-1],"&",CHAR_SIZE)) {
+           background = 1;
+           _argv[count-1] = NULL;
+           count --;
         }
-
-        /*
-         * You could break on end of file or just prompt forever.
-         * Demo breaks here, remove this break before final submission.
-         */
-        break;
+        if (0 == count) {
+            continue;
+        }
+        int pid = fork();
+        if (0 == pid) {
+            execve(_argv[0],_argv,NULL);
+            perror("execve");
+            _exit(1);
+        }
+        else if (-1 == pid) {
+            perror("fork");
+        }
+        else {
+            if (!background) {
+                if (-1 == wait(NULL)) {
+                    perror("wait");
+                }
+            }
+        }
     }
     fprintf(stderr, "\n");
     _exit(EXIT_SUCCESS);
